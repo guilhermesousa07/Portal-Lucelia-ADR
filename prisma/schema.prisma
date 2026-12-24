@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+model AdminUser {
+  id           String   @id @default(cuid()) @db.VarChar(30)
+  email        String   @unique @db.VarChar(190)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+model CourseCategory {
+  id String @id @default(cuid()) @db.VarChar(30)
+  name String @unique @db.VarChar(100)
+  courses Course[]
+  createdAt DateTime @default(now())
+}
+model Course {
+  id String @id @default(cuid()) @db.VarChar(30)
+  title String @db.VarChar(180)
+  slug String @unique @db.VarChar(190)
+  category String? @db.VarChar(100)
+  categoryId String? @db.VarChar(30)
+  categoryRef CourseCategory? @relation(fields:[categoryId], references:[id], onDelete:SetNull)
+  description String? @db.Text
+  coverImage String? @db.VarChar(500)
+  gallery Json?
+  municipality String? @db.VarChar(120)
+  location String? @db.VarChar(180)
+  startDate DateTime?
+  endDate DateTime?
+  schedule String? @db.VarChar(180)
+  workload String? @db.VarChar(80)
+  instructor String? @db.VarChar(160)
+  targetAudience String? @db.VarChar(500)
+  enrollmentInfo String? @db.Text
+  contact String? @db.VarChar(180)
+  status CourseStatus @default(UPCOMING)
+  featured Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status,startDate])
+  @@index([featured])
+  @@index([municipality])
+}
+model NewsCategory {
+  id String @id @default(cuid()) @db.VarChar(30)
+  name String @unique @db.VarChar(100)
+  news News[]
+}
+model News {
+  id String @id @default(cuid()) @db.VarChar(30)
+  title String @db.VarChar(180)
+  slug String @unique @db.VarChar(190)
+  category String? @db.VarChar(100)
+  categoryId String? @db.VarChar(30)
+  categoryRef NewsCategory? @relation(fields:[categoryId], references:[id], onDelete:SetNull)
+  summary String? @db.VarChar(500)
+  content String @db.LongText
+  coverImage String? @db.VarChar(500)
+  gallery Json?
+  author String? @db.VarChar(160)
+  status NewsStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status,publishedAt])
+}
+model Activity {
+  id String @id @default(cuid()) @db.VarChar(30)
+  title String @db.VarChar(180)
+  description String? @db.Text
+  date DateTime?
+  municipality String? @db.VarChar(120)
+  location String? @db.VarChar(180)
+  photos Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([date])
+}
+model Testimonial {
+  id String @id @default(cuid()) @db.VarChar(30)
+  name String @db.VarChar(160)
+  role String? @db.VarChar(160)
+  quote String @db.Text
+  published Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model SiteSettings {
+  id String @id @default(cuid()) @db.VarChar(30)
+  portalName String @default("Lucélia ADR") @db.VarChar(160)
+  presentation String? @db.Text
+  biography String? @db.LongText
+  profilePhoto String? @db.VarChar(500)
+  logo String? @db.VarChar(500)
+  whatsapp String? @db.VarChar(40)
+  instagram String? @db.VarChar(160)
+  email String? @db.VarChar(190)
+  address String? @db.VarChar(255)
+  municipalities Json?
+  institutionalText String? @db.LongText
+  footerText String? @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ContactMessage {
+  id String @id @default(cuid()) @db.VarChar(30)
+  name String @db.VarChar(140)
+  contact String @db.VarChar(180)
+  subject String @db.VarChar(180)
+  message String @db.Text
+  readAt DateTime?
+  repliedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([readAt,createdAt])
+}
+model Media {
+  id String @id @default(cuid()) @db.VarChar(30)
+  filename String @db.VarChar(255)
+  originalName String @db.VarChar(255)
+  mimeType String @db.VarChar(100)
+  size Int
+  path String @db.VarChar(500)
+  folder String @db.VarChar(40)
+  createdAt DateTime @default(now())
+  @@index([folder,createdAt])
+}
+enum CourseStatus {
+  UPCOMING
+  OPEN
+  AVAILABLE
+  FINISHED
+  CANCELLED
+}
+
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+}

@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+test('estrutura principal do portal existe',()=>{for(const f of ['server.js','index.html','styles.css','script.js','prisma/schema.prisma','public/admin/index.html','src/routes/index.js'])assert.ok(fs.existsSync(path.join(__dirname,'..',f)),f);});
+test('Prisma usa MySQL e não banco alternativo',()=>{const s=fs.readFileSync(path.join(__dirname,'../prisma/schema.prisma'),'utf8');assert.match(s,/provider\s*=\s*"mysql"/);assert.doesNotMatch(s,/provider\s*=\s*"(sqlite|postgresql|mongodb)"/);});
